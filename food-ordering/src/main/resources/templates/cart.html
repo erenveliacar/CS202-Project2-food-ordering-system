@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>My Cart</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#fff; padding:14px 24px; box-shadow:0 1px 4px rgba(0,0,0,.06);
+               display:flex; justify-content:space-between; align-items:center; }
+        .wrap { max-width:700px; margin:24px auto; padding:0 16px; }
+        .line { background:#fff; border-radius:8px; padding:12px 16px; margin-bottom:10px;
+                box-shadow:0 1px 6px rgba(0,0,0,.05);
+                display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        .lname { font-weight:600; }
+        .lmeta { color:#777; font-size:13px; margin-top:2px; }
+        .lsub  { font-weight:600; white-space:nowrap; }
+        .total-box { background:#fff; border-radius:8px; padding:16px 20px; margin-top:16px;
+                     box-shadow:0 1px 6px rgba(0,0,0,.05); }
+        .btn-order { width:100%; padding:12px; border:0; border-radius:8px;
+                     background:#e23744; color:#fff; font-size:16px;
+                     font-weight:600; cursor:pointer; margin-top:12px; }
+        .btn-remove { background:none; border:1px solid #ccc; padding:4px 10px;
+                      border-radius:6px; cursor:pointer; color:#888; font-size:12px; }
+        a.back { text-decoration:none; color:#e23744; font-size:14px; }
+        .empty { text-align:center; color:#888; margin-top:48px; }
+        .btn-clear { background:none; border:none; color:#e23744;
+                     cursor:pointer; font-size:13px; text-decoration:underline; }
+        .coupon-box { background:#fff; border-radius:8px; padding:14px 18px; margin-top:16px;
+                      box-shadow:0 1px 6px rgba(0,0,0,.05); }
+        .coupon-form { display:flex; gap:8px; margin-top:8px; }
+        .coupon-form input { flex:1; padding:9px 11px; border:1px solid #ccc;
+                             border-radius:6px; font-size:14px; text-transform:uppercase; }
+        .coupon-form button { background:#2c3e50; color:#fff; border:0; padding:9px 16px;
+                              border-radius:6px; font-size:14px; cursor:pointer; }
+        .coupon-applied { display:flex; justify-content:space-between; align-items:center;
+                          background:#eaf7ee; border:1px solid #cdeccf; border-radius:6px;
+                          padding:8px 12px; margin-top:8px; color:#1a7f37; font-size:14px; }
+        .coupon-applied form { margin:0; }
+        .coupon-remove { background:none; border:0; color:#1a7f37; cursor:pointer;
+                         text-decoration:underline; font-size:13px; }
+        .msg-ok  { color:#1a7f37; font-size:13px; margin-top:8px; }
+        .msg-err { color:#c0392b; font-size:13px; margin-top:8px; }
+        .row { display:flex; justify-content:space-between; margin-bottom:6px; }
+        .row.discount { color:#1a7f37; }
+        .row.grand { font-size:17px; border-top:1px solid #eee; padding-top:8px; margin-top:4px; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a class="back" th:href="@{/customer/home}">&larr; Restaurants</a>
+        <strong>My Cart</strong>
+        <span th:text="${user.username}" style="color:#888;font-size:13px;">user</span>
+    </div>
+
+    <div class="wrap">
+        <div class="empty" th:if="${cartLines.isEmpty()}">
+            <p>Your cart is empty.</p>
+            <a th:href="@{/customer/home}">Browse restaurants</a>
+        </div>
+
+        <div th:if="${!cartLines.isEmpty()}">
+            <h3 th:if="${restaurant != null}"
+                th:text="${restaurant.restaurantName} + ' order'">Order</h3>
+
+            <div class="line" th:each="line : ${cartLines}">
+                <div>
+                    <div class="lname" th:text="${line.item.itemName}">Item</div>
+                    <div class="lmeta">
+                        <span th:text="${line.quantity}">1</span> x
+                        <span th:text="${line.item.price} + ' TL'">0 TL</span>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="lsub" th:text="${line.subtotal} + ' TL'">0 TL</div>
+                    <form th:action="@{/customer/cart/remove}" method="post">
+                        <input type="hidden" name="menuItemId" th:value="${line.item.menuItemId}"/>
+                        <button type="submit" class="btn-remove">Remove</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Coupon: apply a valid, restaurant-specific, unused, in-date code (spec). -->
+            <div class="coupon-box">
+                <strong style="font-size:14px;">Coupon</strong>
+
+                <!-- Already applied -->
+                <div class="coupon-applied" th:if="${appliedCoupon != null}">
+                    <span>Applied: <strong th:text="${appliedCoupon}">CODE</strong></span>
+                    <form th:action="@{/customer/cart/coupon/remove}" method="post">
+                        <button type="submit" class="coupon-remove">Remove</button>
+                    </form>
+                </div>
+
+                <!-- Entry form (shown when no coupon is applied yet) -->
+                <form class="coupon-form" th:action="@{/customer/cart/coupon}" method="post"
+                      th:if="${appliedCoupon == null}">
+                    <input type="text" name="couponCode" placeholder="Enter coupon code" required/>
+                    <button type="submit">Apply</button>
+                </form>
+
+                <div class="msg-ok"  th:if="${couponMsg}"   th:text="${couponMsg}"></div>
+                <div class="msg-err" th:if="${couponError}" th:text="${couponError}"></div>
+            </div>
+
+            <div class="total-box">
+                <div class="row">
+                    <span>Subtotal</span>
+                    <span th:text="${subtotal} + ' TL'">0 TL</span>
+                </div>
+                <div class="row discount" th:if="${discount != null and discount.signum() > 0}">
+                    <span>Discount<span th:if="${appliedCoupon != null}"
+                          th:text="' (' + ${appliedCoupon} + ')'"></span></span>
+                    <span th:text="'- ' + ${discount} + ' TL'">- 0 TL</span>
+                </div>
+                <div class="row grand">
+                    <span>Total</span>
+                    <strong th:text="${total} + ' TL'">0 TL</strong>
+                </div>
+                <form th:action="@{/customer/order/place}" method="post">
+                    <button type="submit" class="btn-order">Place Order</button>
+                </form>
+                <div style="text-align:center;margin-top:10px;">
+                    <form th:action="@{/customer/cart/clear}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-clear">Clear cart</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

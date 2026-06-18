@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Orders</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#2c3e50; color:#fff; padding:14px 24px;
+               display:flex; justify-content:space-between; align-items:center; }
+        .top a { color:#f39c12; text-decoration:none; font-size:14px; }
+        .wrap { max-width:900px; margin:24px auto; padding:0 16px; }
+        table { width:100%; border-collapse:collapse; background:#fff;
+                border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        th { background:#2c3e50; color:#fff; padding:11px 14px; text-align:left; font-size:13px; }
+        td { padding:11px 14px; border-bottom:1px solid #f0f0f0; font-size:14px; }
+        tr:last-child td { border-bottom:none; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:20px;
+                 font-size:12px; font-weight:600; }
+        .sent      { background:#fff3cd; color:#856404; }
+        .accepted  { background:#d1e7dd; color:#0f5132; }
+        .preparing { background:#d0e4ff; color:#084298; }
+        .btn-accept { background:#1a7f37; color:#fff; border:0; padding:6px 14px;
+                      border-radius:6px; cursor:pointer; font-size:13px; }
+        a.detail { color:#2c3e50; font-size:12px; text-decoration:underline; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a th:href="@{/manager/home}">&larr; My Restaurants</a>
+        <strong th:text="${restaurant.restaurantName} + ' Orders'">Orders</strong>
+        <span th:text="${user.username}" style="font-size:13px;opacity:.7;"></span>
+    </div>
+
+    <div class="wrap">
+        <h3 style="margin:16px 0 12px;">
+            Incoming Orders
+            <span style="font-size:13px;color:#888;font-weight:400;">(pending shown first)</span>
+        </h3>
+
+        <p th:if="${orders.isEmpty()}" style="color:#888;">No orders yet.</p>
+
+        <table th:if="${!orders.isEmpty()}">
+            <tr>
+                <th>ID</th><th>Customer</th><th>Amount</th>
+                <th>Status</th><th>Sent At</th><th>Action</th>
+            </tr>
+            <tr th:each="o : ${orders}">
+                <td th:text="${o.orderId}">1</td>
+                <td th:text="${o.customerUsername}">Customer</td>
+                <td th:text="${o.totalAmount} + ' TL'">0 TL</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${o.status == 'Sent'} ? 'sent' :
+                                          (${o.status == 'Accepted'} ? 'accepted' : 'preparing')"
+                          th:text="${o.status}">Status</span>
+                </td>
+                <td th:text="${o.sentAt != null} ?
+                             ${#temporals.format(o.sentAt,'dd.MM HH:mm')} : 'N/A'">N/A</td>
+                <td>
+                    <form th:if="${o.status == 'Sent'}"
+                          th:action="@{'/manager/order/' + ${o.orderId} + '/accept'}"
+                          method="post" style="display:inline;">
+                        <input type="hidden" name="restaurantId"
+                               th:value="${restaurant.restaurantId}"/>
+                        <button type="submit" class="btn-accept">Accept</button>
+                    </form>
+                    <span th:if="${o.status != 'Sent'}" style="color:#aaa;font-size:12px;">Processed</span>
+                    &nbsp;
+                    <a class="detail"
+                       th:href="@{'/manager/order/' + ${o.orderId} + '/detail'}">View</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

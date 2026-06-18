@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Order Detail</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#2c3e50; color:#fff; padding:14px 24px;
+               display:flex; align-items:center; gap:16px; }
+        .top a { color:#f39c12; text-decoration:none; font-size:14px; }
+        .wrap { max-width:600px; margin:24px auto; padding:0 16px; }
+        .item { background:#fff; border-radius:8px; padding:12px 16px; margin-bottom:10px;
+                box-shadow:0 1px 6px rgba(0,0,0,.05);
+                display:flex; justify-content:space-between; }
+        .iname { font-weight:600; }
+        .icat  { color:#888; font-size:12px; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a href="javascript:history.back()">&larr; Back</a>
+        <strong>Order <span th:text="'#' + ${orderId}"></span> Contents</strong>
+    </div>
+    <div class="wrap">
+        <div class="item" th:each="item : ${items}">
+            <div>
+                <div class="iname" th:text="${item.itemName}">Item</div>
+                <div class="icat"  th:text="${item.categoryName}">Category</div>
+            </div>
+            <div th:text="${item.price} + ' TL'">Price</div>
+        </div>
+    </div>
+</body>
+</html>

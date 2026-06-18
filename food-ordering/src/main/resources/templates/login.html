@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Login - Food Ordering</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; }
+        .box { max-width:360px; margin:80px auto; background:#fff; padding:28px;
+               border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.08); }
+        h1 { font-size:20px; margin:0 0 18px; }
+        label { display:block; font-size:13px; margin:12px 0 4px; color:#444; }
+        input { width:100%; padding:9px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; }
+        button { margin-top:18px; width:100%; padding:10px; border:0; border-radius:6px;
+                 background:#e23744; color:#fff; font-size:15px; cursor:pointer; }
+        .error { color:#c0392b; font-size:13px; margin-top:10px; }
+        .hint  { color:#888; font-size:12px; margin-top:14px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Food Ordering System - Login</h1>
+        <form th:action="@{/login}" method="post">
+            <label>Username</label>
+            <input type="text" name="username" required/>
+            <label>Password</label>
+            <input type="password" name="password" required/>
+            <button type="submit">Login</button>
+        </form>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <p th:if="${success}" style="color:#1a7f37;font-size:13px;" th:text="${success}"></p>
+        <p class="hint">Example: zeynep_customer / pass123</p>
+        <p style="text-align:center;margin-top:14px;font-size:13px;color:#666;">
+            New customer? <a th:href="@{/register}" style="color:#e23744;text-decoration:none;">Create an account</a>
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Menu Management</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#e67e22; color:#fff; padding:14px 24px;
+               display:flex; justify-content:space-between; align-items:center; }
+        .top a { color:#fff; text-decoration:none; font-size:14px; opacity:.85; }
+        .wrap { max-width:960px; margin:24px auto; padding:0 16px; }
+        .section { background:#fff; border-radius:10px; padding:20px 24px;
+                   margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        .section h3 { margin:0 0 14px; color:#2c3e50; font-size:15px; }
+        .chip-list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+        .chip { background:#f0e6d3; color:#b45309; padding:5px 10px; border-radius:20px;
+                font-size:13px; display:flex; align-items:center; gap:6px; }
+        .chip form { display:inline; }
+        .chip button { background:none; border:none; color:#b45309; cursor:pointer;
+                       font-weight:700; font-size:14px; padding:0; }
+        .add-row { display:flex; gap:8px; }
+        .add-row input { flex:1; padding:8px; border:1px solid #ddd; border-radius:6px; }
+        .btn { padding:8px 16px; border:0; border-radius:6px; cursor:pointer;
+               font-size:13px; color:#fff; }
+        .btn-orange { background:#e67e22; }
+        .btn-red    { background:#e74c3c; }
+        .btn-green  { background:#27ae60; }
+        .btn-gray   { background:#95a5a6; }
+        table { width:100%; border-collapse:collapse; font-size:14px; }
+        th { background:#f8f8f8; color:#555; padding:9px 10px; text-align:left;
+             border-bottom:2px solid #eee; font-size:12px; }
+        td { padding:9px 10px; border-bottom:1px solid #f0f0f0; }
+        tr:last-child td { border-bottom:none; }
+        .avail-yes { color:#27ae60; font-weight:600; font-size:12px; }
+        .avail-no  { color:#e74c3c; font-weight:600; font-size:12px; }
+        .msg-ok  { background:#d1e7dd; color:#0f5132; padding:10px 14px;
+                   border-radius:6px; margin-bottom:14px; font-size:14px; }
+        .msg-err { background:#f8d7da; color:#842029; padding:10px 14px;
+                   border-radius:6px; margin-bottom:14px; font-size:14px; }
+        a.btn-link { text-decoration:none; font-size:13px; color:#fff;
+                     padding:5px 12px; border-radius:6px; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a th:href="@{/manager/home}">&larr; My Restaurants</a>
+        <strong th:text="${restaurant.restaurantName} + ' — Menu Management'">Menu</strong>
+        <span th:text="${user.username}" style="opacity:.8;font-size:13px;"></span>
+    </div>
+
+    <div class="wrap">
+        <div class="msg-ok"  th:if="${success}" th:text="${success}"></div>
+        <div class="msg-err" th:if="${error}"   th:text="${error}"></div>
+
+        <!-- CATEGORIES -->
+        <div class="section">
+            <h3>Categories</h3>
+            <div class="chip-list">
+                <span th:if="${categories.isEmpty()}" style="color:#aaa;font-size:13px;">
+                    No categories yet.
+                </span>
+                <div class="chip" th:each="cat : ${categories}">
+                    <span th:text="${cat.categoryName}">Category</span>
+                    <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/category/'+${cat.categoryId}+'/delete'}"
+                          method="post">
+                        <button type="submit" title="Delete">x</button>
+                    </form>
+                </div>
+            </div>
+            <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/category/add'}"
+                  method="post" class="add-row">
+                <input type="text" name="categoryName" placeholder="New category name" required/>
+                <button type="submit" class="btn btn-orange">Add Category</button>
+            </form>
+        </div>
+
+        <!-- ITEMS TABLE -->
+        <div class="section">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h3 style="margin:0;">Menu Items</h3>
+                <a class="btn-link btn-orange"
+                   th:href="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/item/new'}">
+                    + Add Item
+                </a>
+            </div>
+
+            <p th:if="${categories.isEmpty()}" style="color:#e74c3c;font-size:13px;">
+                Create at least one category before adding items.
+            </p>
+            <p th:if="${!categories.isEmpty() and items.isEmpty()}" style="color:#aaa;">
+                No items yet.
+            </p>
+
+            <table th:if="${!items.isEmpty()}">
+                <tr>
+                    <th>Name</th><th>Category</th><th>Price</th>
+                    <th>Status</th><th>Actions</th>
+                </tr>
+                <tr th:each="item : ${items}">
+                    <td th:text="${item.itemName}">Item</td>
+                    <td th:text="${item.categoryName}">Cat</td>
+                    <td th:text="${item.price} + ' TL'">0 TL</td>
+                    <td>
+                        <span th:if="${item.available}" class="avail-yes">Available</span>
+                        <span th:unless="${item.available}" class="avail-no">Unavailable</span>
+                    </td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <a class="btn-link" style="background:#2980b9;"
+                           th:href="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/item/'+${item.menuItemId}+'/edit'}">
+                            Edit
+                        </a>
+                        <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/item/'+${item.menuItemId}+'/toggle'}"
+                              method="post" style="display:inline;">
+                            <button type="submit" class="btn"
+                                    th:style="${item.available} ? 'background:#95a5a6' : 'background:#27ae60'"
+                                    th:text="${item.available} ? 'Disable' : 'Enable'">Toggle</button>
+                        </form>
+                        <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/item/'+${item.menuItemId}+'/delete'}"
+                              method="post" style="display:inline;"
+                              onsubmit="return confirm('Delete this item?')">
+                            <button type="submit" class="btn btn-red">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

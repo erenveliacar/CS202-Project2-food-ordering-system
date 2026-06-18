@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Coupons</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#16a085; color:#fff; padding:14px 24px;
+               display:flex; justify-content:space-between; align-items:center; }
+        .top a { color:#fff; text-decoration:none; font-size:14px; opacity:.85; }
+        .wrap { max-width:900px; margin:24px auto; padding:0 16px; }
+        .section { background:#fff; border-radius:10px; padding:20px 24px;
+                   margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        .section h3 { margin:0 0 16px; color:#2c3e50; font-size:15px; }
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        label { display:block; font-size:12px; color:#555; margin-bottom:3px; }
+        input, select { width:100%; padding:8px; border:1px solid #ddd;
+                        border-radius:6px; font-size:14px; box-sizing:border-box; }
+        button.btn-teal { background:#16a085; color:#fff; border:0; padding:9px 20px;
+                          border-radius:6px; cursor:pointer; margin-top:10px; font-size:14px; }
+        table { width:100%; border-collapse:collapse; font-size:14px; }
+        th { background:#f0f9f7; color:#16a085; padding:9px 10px; text-align:left;
+             border-bottom:2px solid #eee; font-size:12px; font-weight:700; }
+        td { padding:9px 10px; border-bottom:1px solid #f0f0f0; }
+        tr:last-child td { border-bottom:none; }
+        .used   { color:#888;   font-size:12px; font-weight:600; }
+        .unused { color:#16a085; font-size:12px; font-weight:600; }
+        .btn-del { background:#e74c3c; color:#fff; border:0; padding:5px 12px;
+                   border-radius:6px; cursor:pointer; font-size:12px; }
+        .msg-ok  { background:#d1e7dd; color:#0f5132; padding:10px 14px;
+                   border-radius:6px; margin-bottom:14px; font-size:14px; }
+        .msg-err { background:#f8d7da; color:#842029; padding:10px 14px;
+                   border-radius:6px; margin-bottom:14px; font-size:14px; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a th:href="@{/manager/home}">&larr; My Restaurants</a>
+        <strong th:text="${restaurant.restaurantName} + ' Coupons'">Coupons</strong>
+        <span th:text="${user.username}" style="opacity:.8;font-size:13px;"></span>
+    </div>
+
+    <div class="wrap">
+        <div class="msg-ok"  th:if="${success}" th:text="${success}"></div>
+        <div class="msg-err" th:if="${error}"   th:text="${error}"></div>
+
+        <!-- Create coupon -->
+        <div class="section">
+            <h3>Create New Coupon</h3>
+            <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/coupon/add'}"
+                  method="post">
+                <div class="form-grid">
+                    <div>
+                        <label>Coupon Code</label>
+                        <input type="text" name="couponCode" placeholder="e.g. SUMMER20" required
+                               style="text-transform:uppercase;"/>
+                    </div>
+                    <div>
+                        <label>Discount Type</label>
+                        <select name="discountType" required>
+                            <option value="Percentage">Percentage (%)</option>
+                            <option value="Amount">Fixed Amount (TL)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Discount Value</label>
+                        <input type="number" name="discountValue" step="0.01" min="0.01" required/>
+                    </div>
+                    <div></div>
+                    <div>
+                        <label>Start Date</label>
+                        <input type="date" name="startDate" required/>
+                    </div>
+                    <div>
+                        <label>End Date</label>
+                        <input type="date" name="endDate" required/>
+                    </div>
+                </div>
+                <button type="submit" class="btn-teal">Create Coupon</button>
+            </form>
+        </div>
+
+        <!-- Coupons list -->
+        <div class="section">
+            <h3>Existing Coupons</h3>
+            <p th:if="${coupons.isEmpty()}" style="color:#aaa;">No coupons yet.</p>
+            <table th:if="${!coupons.isEmpty()}">
+                <tr>
+                    <th>Code</th><th>Type</th><th>Value</th>
+                    <th>Valid Period</th><th>Status</th><th>Action</th>
+                </tr>
+                <tr th:each="c : ${coupons}">
+                    <td><strong th:text="${c.couponCode}">CODE</strong></td>
+                    <td th:text="${c.discountType}">Type</td>
+                    <td th:text="${c.isPercentage()} ? (${c.discountValue} + '%') : (${c.discountValue} + ' TL')">Val</td>
+                    <td th:text="${c.startDate} + ' to ' + ${c.endDate}">Dates</td>
+                    <td>
+                        <span th:class="${'Unused'.equals(c.usageStatus)} ? 'unused' : 'used'"
+                              th:text="${c.usageStatus}">Status</span>
+                    </td>
+                    <td>
+                        <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/coupon/'+${c.couponId}+'/delete'}"
+                              method="post"
+                              onsubmit="return confirm('Delete this coupon?')">
+                            <button type="submit" class="btn-del">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

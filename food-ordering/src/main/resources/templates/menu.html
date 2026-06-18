@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Menu</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#fff; padding:14px 24px; box-shadow:0 1px 4px rgba(0,0,0,.06);
+               display:flex; justify-content:space-between; align-items:center; }
+        .wrap { max-width:800px; margin:24px auto; padding:0 16px; }
+        .cat  { margin:22px 0 8px; font-size:16px; color:#e23744;
+                border-bottom:2px solid #eee; padding-bottom:4px; }
+        .item { background:#fff; border-radius:8px; padding:12px 14px; margin-bottom:10px;
+                box-shadow:0 1px 6px rgba(0,0,0,.05);
+                display:flex; align-items:center; gap:14px; }
+        .item img { width:72px; height:72px; object-fit:cover; border-radius:8px;
+                    flex-shrink:0; background:#f0f0f0; }
+        .item img.broken { display:none; }
+        .info { flex:1; }
+        .iname { font-weight:600; font-size:15px; }
+        .idesc { color:#666; font-size:13px; margin-top:3px; }
+        .right { display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0; }
+        .price { font-weight:700; color:#2c3e50; }
+        .add-form { display:flex; align-items:center; gap:6px; }
+        .qty-input { width:48px; padding:5px; border:1px solid #ccc;
+                     border-radius:6px; text-align:center; }
+        .btn-add { background:#e23744; color:#fff; border:0; padding:6px 12px;
+                   border-radius:6px; cursor:pointer; font-size:13px; }
+        a.back { text-decoration:none; color:#e23744; font-size:14px; }
+        .cart-link { text-decoration:none; background:#1a7f37; color:#fff;
+                     padding:7px 14px; border-radius:6px; font-size:14px; }
+        .cart-badge { background:#fff; color:#1a7f37; border-radius:50%;
+                      padding:1px 6px; margin-left:4px; font-weight:700; font-size:12px; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a class="back" th:href="@{/customer/home}">&larr; Restaurants</a>
+        <h2 th:text="${restaurant.restaurantName} + ' Menu'" style="margin:0;">Menu</h2>
+        <a class="cart-link" th:href="@{/customer/cart}">
+            Cart
+            <span class="cart-badge"
+                  th:text="${cartItemCount != null ? cartItemCount : 0}">0</span>
+        </a>
+    </div>
+
+    <div class="wrap">
+        <div th:each="entry : ${menuByCategory}">
+            <div class="cat" th:text="${entry.key}">Category</div>
+
+            <div class="item" th:each="item : ${entry.value}">
+                <!-- Food image from URL stored in DB -->
+                <img th:src="${item.imageUrl}"
+                     th:alt="${item.itemName}"
+                     onerror="this.style.display='none'"/>
+
+                <div class="info">
+                    <div class="iname" th:text="${item.itemName}">Item</div>
+                    <div class="idesc" th:text="${item.description}">Description</div>
+                </div>
+
+                <div class="right">
+                    <div class="price" th:text="${item.price} + ' TL'">Price</div>
+                    <form th:action="@{/customer/cart/add}" method="post" class="add-form">
+                        <input type="hidden" name="menuItemId" th:value="${item.menuItemId}"/>
+                        <input type="hidden" name="restaurantId" th:value="${restaurant.restaurantId}"/>
+                        <input type="number" name="quantity" value="1"
+                               min="1" max="20" class="qty-input"/>
+                        <button type="submit" class="btn-add">Add</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

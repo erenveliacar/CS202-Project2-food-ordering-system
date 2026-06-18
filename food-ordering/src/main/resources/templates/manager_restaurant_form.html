@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Restaurant</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#7f8c8d; color:#fff; padding:14px 24px;
+               display:flex; justify-content:space-between; align-items:center; }
+        .top a { color:#fff; text-decoration:none; font-size:14px; opacity:.85; }
+        .box { max-width:580px; margin:28px auto; background:#fff; padding:28px;
+               border-radius:10px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+        h2 { margin:0 0 20px; }
+        label { display:block; font-size:13px; color:#555; margin:12px 0 4px; }
+        input, select { width:100%; padding:9px; border:1px solid #ddd; border-radius:6px;
+                        box-sizing:border-box; font-size:14px; }
+        button.btn-save { margin-top:20px; width:100%; padding:11px; border:0;
+                          border-radius:8px; background:#7f8c8d; color:#fff;
+                          font-size:15px; font-weight:600; cursor:pointer; }
+        .msg-ok  { background:#d1e7dd; color:#0f5132; padding:10px 14px;
+                   border-radius:6px; margin-bottom:14px; font-size:14px; }
+        .msg-err { background:#f8d7da; color:#842029; padding:10px 14px;
+                   border-radius:6px; margin-bottom:14px; font-size:14px; }
+        .kw-section { margin-top:24px; border-top:2px solid #f0f0f0; padding-top:18px; }
+        .kw-section h3 { margin:0 0 12px; font-size:14px; color:#555; }
+        .chip-list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+        .chip { background:#e8f0fe; color:#1a73e8; padding:5px 10px; border-radius:20px;
+                font-size:13px; display:flex; align-items:center; gap:6px; }
+        .chip form { display:inline; }
+        .chip button { background:none; border:none; color:#1a73e8; cursor:pointer;
+                       font-weight:700; font-size:14px; padding:0; }
+        .add-row { display:flex; gap:8px; }
+        .add-row input { flex:1; }
+        .btn-add { background:#1a73e8; color:#fff; border:0; padding:9px 16px;
+                   border-radius:6px; cursor:pointer; font-size:13px; white-space:nowrap; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a th:href="@{/manager/home}">&larr; My Restaurants</a>
+        <strong th:text="${editMode} ? 'Edit Restaurant' : 'New Restaurant'">Restaurant</strong>
+        <span th:text="${user.username}" style="opacity:.8;font-size:13px;"></span>
+    </div>
+
+    <div class="box">
+        <h2 th:text="${editMode} ? 'Edit Restaurant Profile' : 'Create New Restaurant'">Restaurant</h2>
+        <div class="msg-ok"  th:if="${success}" th:text="${success}"></div>
+        <div class="msg-err" th:if="${error}"   th:text="${error}"></div>
+
+        <!-- Create form -->
+        <form th:if="${!editMode}" th:action="@{/manager/restaurant/new}" method="post">
+            <label>Restaurant Name</label>
+            <input type="text" name="restaurantName" required/>
+
+            <label>Cuisine Type</label>
+            <input type="text" name="cuisineType" placeholder="e.g. Italian, Turkish"/>
+
+            <label>City</label>
+            <select name="city" required>
+                <option value="">Select a city</option>
+                <option value="Istanbul">Istanbul</option>
+                <option value="Izmir">Izmir</option>
+                <option value="Ankara">Ankara</option>
+            </select>
+
+            <label>Address</label>
+            <input type="text" name="addressText" required/>
+
+            <button type="submit" class="btn-save">Create Restaurant</button>
+        </form>
+
+        <!-- Edit form -->
+        <form th:if="${editMode}"
+              th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/edit'}"
+              method="post">
+            <label>Restaurant Name</label>
+            <input type="text" name="restaurantName"
+                   th:value="${restaurant.restaurantName}" required/>
+
+            <label>Cuisine Type</label>
+            <input type="text" name="cuisineType"
+                   th:value="${restaurant.cuisineType}"/>
+
+            <label>City</label>
+            <select name="city" required>
+                <option value="Istanbul" th:selected="${'Istanbul' == restaurant.city}">Istanbul</option>
+                <option value="Izmir"    th:selected="${'Izmir'    == restaurant.city}">Izmir</option>
+                <option value="Ankara"   th:selected="${'Ankara'   == restaurant.city}">Ankara</option>
+            </select>
+
+            <label>Address</label>
+            <input type="text" name="addressText"
+                   th:value="${restaurant.addressText}" required/>
+
+            <button type="submit" class="btn-save">Save Changes</button>
+        </form>
+
+        <!-- Keywords (edit mode only) -->
+        <div class="kw-section" th:if="${editMode}">
+            <h3>Keywords (used in search)</h3>
+            <div class="chip-list">
+                <span th:if="${keywords.isEmpty()}" style="color:#aaa;font-size:13px;">
+                    No keywords yet.
+                </span>
+                <div class="chip" th:each="kw : ${keywords}">
+                    <span th:text="${kw.KeywordName}">keyword</span>
+                    <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/keyword/'+${kw.KeywordID}+'/remove'}"
+                          method="post">
+                        <button type="submit" title="Remove">x</button>
+                    </form>
+                </div>
+            </div>
+            <form th:action="@{'/manager/restaurant/'+${restaurant.restaurantId}+'/keyword/add'}"
+                  method="post" class="add-row">
+                <input type="text" name="keywordName" placeholder="e.g. pizza, vegan, sushi"/>
+                <button type="submit" class="btn-add">Add Keyword</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

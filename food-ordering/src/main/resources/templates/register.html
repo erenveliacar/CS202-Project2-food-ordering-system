@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Register</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; }
+        .box { max-width:380px; margin:70px auto; background:#fff; padding:28px;
+               border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.08); }
+        h1 { font-size:20px; margin:0 0 18px; }
+        label { display:block; font-size:13px; margin:12px 0 4px; color:#444; }
+        input, select { width:100%; padding:9px; border:1px solid #ccc;
+                        border-radius:6px; box-sizing:border-box; font-size:14px; }
+        button { margin-top:18px; width:100%; padding:10px; border:0; border-radius:6px;
+                 background:#e23744; color:#fff; font-size:15px; cursor:pointer; }
+        .error { color:#c0392b; font-size:13px; margin-top:10px; }
+        .footer { margin-top:14px; font-size:13px; color:#666; text-align:center; }
+        .footer a { color:#e23744; text-decoration:none; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Create an Account</h1>
+
+        <form th:action="@{/register}" method="post">
+            <label>Username</label>
+            <input type="text" name="username" required minlength="3" maxlength="50"/>
+
+            <label>Password</label>
+            <input type="password" name="password" required minlength="4"/>
+
+            <label>City</label>
+            <select name="city" required>
+                <option value="">Select a city</option>
+                <option value="Istanbul">Istanbul</option>
+                <option value="Izmir">Izmir</option>
+                <option value="Ankara">Ankara</option>
+            </select>
+
+            <label>Address (optional)</label>
+            <input type="text" name="addressText" placeholder="e.g. Kadikoy Mah. No:5"/>
+
+            <label>Phone number (optional)</label>
+            <input type="tel" name="phoneNumber" placeholder="e.g. 05551234567" maxlength="20"/>
+
+            <button type="submit">Register</button>
+        </form>
+
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <div class="footer">
+            Already have an account? <a th:href="@{/login}">Log in</a>
+        </div>
+    </div>
+</body>
+</html>

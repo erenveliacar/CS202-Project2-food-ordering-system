@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Restaurants</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#fff; padding:14px 24px; display:flex; justify-content:space-between;
+               align-items:center; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+        .nav { display:flex; gap:16px; align-items:center; }
+        .wrap { max-width:860px; margin:24px auto; padding:0 16px; }
+        .card { background:#fff; border-radius:10px; padding:16px 18px; margin-bottom:14px;
+                box-shadow:0 2px 8px rgba(0,0,0,.05); display:flex;
+                justify-content:space-between; align-items:center; }
+        .name { font-size:17px; font-weight:600; }
+        .meta { color:#666; font-size:13px; margin-top:4px; }
+        .rating { font-weight:600; color:#1a7f37; }
+        .new  { color:#b07d00; }
+        a.btn { text-decoration:none; background:#e23744; color:#fff;
+                padding:8px 14px; border-radius:6px; font-size:14px; }
+        a.link { color:#e23744; text-decoration:none; font-size:14px; }
+        .search { display:flex; gap:8px; margin:8px 0 18px; }
+        .search input { flex:1; padding:10px 12px; border:1px solid #ccc;
+                        border-radius:8px; font-size:14px; }
+        .search button { background:#e23744; color:#fff; border:0; padding:10px 18px;
+                         border-radius:8px; font-size:14px; cursor:pointer; }
+        .search-info { color:#555; font-size:14px; margin-bottom:10px; }
+        .search-info a { color:#e23744; text-decoration:none; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <strong>Hello, <span th:text="${user.username}">user</span></strong>
+        <div class="nav">
+            <a class="link" th:href="@{/customer/orders}">My Orders</a>
+            <a class="link" th:href="@{/logout}">Logout</a>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <h2>Restaurants in Your City
+            <span style="font-weight:400;color:#777;font-size:14px;"
+                  th:text="'(' + ${#strings.listJoin(cities,', ')} + ')'"></span>
+        </h2>
+
+        <!-- Keyword search (spec: search by keyword, ranked by keyword match + rating).
+             Submits to /customer/home?q=... so the same listing page shows the results. -->
+        <form class="search" method="get" th:action="@{/customer/home}">
+            <input type="text" name="q" th:value="${query}"
+                   placeholder="Search by keyword, name or cuisine (e.g. burger, sushi, vegan)"/>
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="search-info" th:if="${query != null and !query.isEmpty()}">
+            Showing results for &quot;<strong th:text="${query}">term</strong>&quot;
+            &middot; <a th:href="@{/customer/home}">clear search</a>
+        </div>
+
+        <p th:if="${restaurants.isEmpty() and (query == null or query.isEmpty())}">
+            No restaurants found in your city.</p>
+        <p th:if="${restaurants.isEmpty() and query != null and !query.isEmpty()}">
+            No restaurants match your search in your city.</p>
+
+        <div class="card" th:each="r : ${restaurants}">
+            <div>
+                <div class="name" th:text="${r.restaurantName}">Restaurant</div>
+                <div class="meta">
+                    <span th:text="${r.cuisineType}">Cuisine</span> &middot;
+                    <span th:text="${r.city}">City</span> &middot;
+                    <span th:text="${r.addressText}">Address</span>
+                </div>
+                <div class="rating" th:classappend="${r.ratingCount < 10} ? 'new' : ''"
+                     th:text="${r.ratingDisplay}">Rating</div>
+            </div>
+            <a class="btn" th:href="@{'/customer/restaurant/' + ${r.restaurantId} + '/menu'}">
+                View Menu
+            </a>
+        </div>
+    </div>
+</body>
+</html>

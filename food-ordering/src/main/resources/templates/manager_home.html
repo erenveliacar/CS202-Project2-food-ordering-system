@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Manager Panel</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#2c3e50; color:#fff; padding:14px 24px;
+               display:flex; justify-content:space-between; align-items:center; }
+        .top a.logout { color:#f39c12; text-decoration:none; font-size:14px; }
+        .wrap { max-width:980px; margin:24px auto; padding:0 16px; }
+        .header-row { display:flex; justify-content:space-between; align-items:center;
+                      margin-bottom:16px; }
+        .card { background:#fff; border-radius:10px; padding:16px 20px; margin-bottom:14px;
+                box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+        .name { font-size:17px; font-weight:600; }
+        .meta { color:#666; font-size:13px; margin-top:4px; }
+        .new { color:#b07d00; font-weight:600; font-size:13px; }
+        .ok  { color:#1a7f37; font-weight:600; font-size:13px; }
+        .actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+        a.btn { text-decoration:none; color:#fff; padding:7px 12px;
+                border-radius:6px; font-size:12px; white-space:nowrap; font-weight:500; }
+        .btn-orders  { background:#2c3e50; }
+        .btn-menu    { background:#e67e22; }
+        .btn-coupons { background:#16a085; }
+        .btn-ratings { background:#1a7f37; }
+        .btn-stats   { background:#8e44ad; }
+        .btn-edit    { background:#7f8c8d; }
+        a.btn-new { text-decoration:none; background:#e74c3c; color:#fff;
+                    padding:9px 18px; border-radius:8px; font-size:14px; font-weight:600; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <strong>Manager Panel</strong>
+        <span th:text="${user.username}" style="opacity:.8;"></span>
+        <a class="logout" th:href="@{/logout}">Logout</a>
+    </div>
+
+    <div class="wrap">
+        <div class="header-row">
+            <h2 style="margin:0;">My Restaurants</h2>
+            <a class="btn-new" th:href="@{/manager/restaurant/new}">+ New Restaurant</a>
+        </div>
+
+        <p th:if="${restaurants.isEmpty()}" style="color:#888;">
+            No restaurants yet. Create one above.
+        </p>
+
+        <div class="card" th:each="r : ${restaurants}">
+            <div class="card-top">
+                <div>
+                    <div class="name" th:text="${r.restaurantName}">Restaurant</div>
+                    <div class="meta">
+                        <span th:text="${r.cuisineType}">Cuisine</span> &middot;
+                        <span th:text="${r.city}">City</span> &middot;
+                        <span th:text="${r.addressText}">Address</span>
+                    </div>
+                    <div th:classappend="${r.ratingCount >= 10} ? 'ok' : 'new'"
+                         th:text="${r.ratingDisplay}">Rating</div>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-orders"
+                       th:href="@{'/manager/restaurant/'+${r.restaurantId}+'/orders'}">Orders</a>
+                    <a class="btn btn-menu"
+                       th:href="@{'/manager/restaurant/'+${r.restaurantId}+'/menu'}">Menu</a>
+                    <a class="btn btn-coupons"
+                       th:href="@{'/manager/restaurant/'+${r.restaurantId}+'/coupons'}">Coupons</a>
+                    <a class="btn btn-ratings"
+                       th:href="@{'/manager/restaurant/'+${r.restaurantId}+'/ratings'}">Ratings</a>
+                    <a class="btn btn-stats"
+                       th:href="@{'/manager/restaurant/'+${r.restaurantId}+'/stats'}">Statistics</a>
+                    <a class="btn btn-edit"
+                       th:href="@{'/manager/restaurant/'+${r.restaurantId}+'/edit'}">Edit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

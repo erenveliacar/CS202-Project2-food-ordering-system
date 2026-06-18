@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Rate Your Experience</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6;
+               margin:0; display:flex; justify-content:center;
+               align-items:center; min-height:100vh; }
+        .box { background:#fff; border-radius:12px; padding:36px 44px;
+               box-shadow:0 4px 20px rgba(0,0,0,.08); max-width:440px; width:100%; }
+        h2 { margin:0 0 4px; }
+        .sub { color:#888; font-size:14px; margin-bottom:24px; }
+        .stars { display:flex; gap:8px; margin-bottom:20px; flex-direction:row-reverse; }
+        .stars input[type=radio] { display:none; }
+        .stars label { font-size:36px; cursor:pointer; color:#ccc; }
+        .stars label:hover,
+        .stars label:hover ~ label,
+        .stars input:checked ~ label { color:#f39c12; }
+        textarea { width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;
+                   font-family:inherit; font-size:14px; resize:vertical; box-sizing:border-box; }
+        button { margin-top:16px; width:100%; padding:11px; border:0; border-radius:8px;
+                 background:#e23744; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+        a.back { display:block; margin-top:12px; text-align:center;
+                 color:#888; font-size:13px; text-decoration:none; }
+        label.lbl { display:block; font-size:13px; color:#555; margin-bottom:6px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Rate Your Experience</h2>
+        <div class="sub">
+            Order <span th:text="'#' + ${order.orderId}"></span> at
+            <strong th:text="${order.restaurantName}">Restaurant</strong>
+        </div>
+
+        <form th:action="@{'/customer/order/' + ${order.orderId} + '/rate'}" method="post">
+            <label class="lbl">Your Rating (1 to 5 stars)</label>
+            <div class="stars">
+                <input type="radio" id="s5" name="ratingValue" value="5" required/>
+                <label for="s5">&#9733;</label>
+                <input type="radio" id="s4" name="ratingValue" value="4"/>
+                <label for="s4">&#9733;</label>
+                <input type="radio" id="s3" name="ratingValue" value="3"/>
+                <label for="s3">&#9733;</label>
+                <input type="radio" id="s2" name="ratingValue" value="2"/>
+                <label for="s2">&#9733;</label>
+                <input type="radio" id="s1" name="ratingValue" value="1"/>
+                <label for="s1">&#9733;</label>
+            </div>
+
+            <label class="lbl" style="margin-top:8px;">Comment (optional)</label>
+            <textarea name="comment" rows="3"
+                      placeholder="Share your experience..."></textarea>
+
+            <button type="submit">Submit Rating</button>
+        </form>
+
+        <a class="back" th:href="@{/customer/orders}">Cancel</a>
+    </div>
+</body>
+</html>

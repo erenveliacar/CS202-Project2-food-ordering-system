@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Monthly Statistics</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#8e44ad; color:#fff; padding:14px 24px;
+               display:flex; justify-content:space-between; align-items:center; }
+        .top a { color:#f1c40f; text-decoration:none; font-size:14px; }
+        .wrap { max-width:900px; margin:24px auto; padding:0 16px; }
+        .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+        .kpi { background:#fff; border-radius:10px; padding:18px 20px;
+               box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        .kpi-val { font-size:28px; font-weight:700; color:#8e44ad; }
+        .kpi-lbl { color:#888; font-size:13px; margin-top:4px; }
+        .section { background:#fff; border-radius:10px; padding:18px 20px;
+                   margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        .section h3 { margin:0 0 14px; font-size:15px; color:#2c3e50; }
+        table { width:100%; border-collapse:collapse; font-size:14px; }
+        th { text-align:left; color:#888; font-weight:600; font-size:12px;
+             border-bottom:2px solid #f0f0f0; padding:6px 8px; }
+        td { padding:8px; border-bottom:1px solid #f5f5f5; }
+        tr:last-child td { border-bottom:none; }
+        .highlight { font-weight:600; color:#2c3e50; }
+        .badge-purple { background:#f0e6fa; color:#8e44ad; padding:4px 10px;
+                        border-radius:20px; font-size:13px; font-weight:600; }
+        .no-data { color:#aaa; font-size:14px; font-style:italic; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a th:href="@{/manager/home}">&larr; My Restaurants</a>
+        <strong th:text="${restaurant.restaurantName} + ' Monthly Statistics'">Statistics</strong>
+        <span th:text="${user.username}" style="font-size:13px;opacity:.8;"></span>
+    </div>
+
+    <div class="wrap">
+        <p style="color:#888;font-size:13px;margin:8px 0 16px;">
+            Period: last 30 days. Accepted orders only.
+        </p>
+
+        <!-- KPI cards -->
+        <div class="grid">
+            <div class="kpi">
+                <div class="kpi-val" th:text="${stats.orderCount}">0</div>
+                <div class="kpi-lbl">Total Orders</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-val"
+                     th:text="${#numbers.formatDecimal(stats.totalRevenue,1,2)} + ' TL'">0 TL</div>
+                <div class="kpi-lbl">Total Revenue</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-val"
+                     th:text="${#numbers.formatDecimal(stats.totalDiscount,1,2)} + ' TL'">0 TL</div>
+                <div class="kpi-lbl">Total Discounts (Coupons)</div>
+            </div>
+        </div>
+
+        <!-- Highlights row -->
+        <div class="grid" style="grid-template-columns:repeat(2,1fr);">
+            <div class="section">
+                <h3>Most Active Customer</h3>
+                <p th:if="${stats.topCustomerByOrders == null}" class="no-data">No data</p>
+                <div th:if="${stats.topCustomerByOrders != null}">
+                    <span class="badge-purple" th:text="${stats.topCustomerByOrders}">User</span>
+                    <span style="color:#888;font-size:13px;margin-left:8px;"
+                          th:text="${stats.topCustomerOrderCount} + ' order(s)'"></span>
+                </div>
+            </div>
+            <div class="section">
+                <h3>Highest Value Order</h3>
+                <p th:if="${stats.topOrderCustomer == null}" class="no-data">No data</p>
+                <div th:if="${stats.topOrderCustomer != null}">
+                    <span class="badge-purple" th:text="${stats.topOrderCustomer}">User</span>
+                    <span style="color:#888;font-size:13px;margin-left:8px;">
+                        Order <span th:text="'#' + ${stats.topOrderId}"></span>
+                        &middot;
+                        <strong th:text="${stats.topOrderAmount} + ' TL'"></strong>
+                    </span>
+                    <ul th:if="${!stats.topOrderItems.isEmpty()}"
+                        style="margin:8px 0 0 0;padding-left:18px;font-size:13px;color:#555;">
+                        <li th:each="oi : ${stats.topOrderItems}" th:text="${oi.itemName}"></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="section">
+                <h3>Most Ordered Item</h3>
+                <p th:if="${stats.mostOrderedItem == null}" class="no-data">No data</p>
+                <div th:if="${stats.mostOrderedItem != null}">
+                    <span class="badge-purple" th:text="${stats.mostOrderedItem}">Item</span>
+                    <span style="color:#888;font-size:13px;margin-left:8px;"
+                          th:text="${stats.mostOrderedQty} + ' sold'"></span>
+                </div>
+            </div>
+            <div class="section">
+                <h3>Top Revenue Category</h3>
+                <p th:if="${stats.topCategory == null}" class="no-data">No data</p>
+                <div th:if="${stats.topCategory != null}">
+                    <span class="badge-purple" th:text="${stats.topCategory}">Category</span>
+                    <span style="color:#888;font-size:13px;margin-left:8px;"
+                          th:text="${stats.topCategoryRevenue} + ' TL'"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Per-item breakdown table -->
+        <div class="section">
+            <h3>Sales per Menu Item</h3>
+            <p th:if="${stats.itemStats.isEmpty()}" class="no-data">No orders in the last month.</p>
+            <table th:if="${!stats.itemStats.isEmpty()}">
+                <tr>
+                    <th>Item</th>
+                    <th>Qty Sold</th>
+                    <th>Revenue</th>
+                </tr>
+                <tr th:each="row : ${stats.itemStats}">
+                    <td class="highlight" th:text="${row.ItemName}">Item</td>
+                    <td th:text="${row.TotalQty}">0</td>
+                    <td th:text="${row.ItemRevenue} + ' TL'">0 TL</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

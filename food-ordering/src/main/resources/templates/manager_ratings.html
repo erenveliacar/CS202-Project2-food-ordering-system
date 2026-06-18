@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Ratings</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; background:#f4f4f6; margin:0; }
+        .top { background:#2c3e50; color:#fff; padding:14px 24px;
+               display:flex; justify-content:space-between; align-items:center; }
+        .top a { color:#f39c12; text-decoration:none; font-size:14px; }
+        .wrap { max-width:760px; margin:24px auto; padding:0 16px; }
+        .summary { background:#fff; border-radius:10px; padding:20px 24px;
+                   margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,.06);
+                   display:flex; align-items:center; gap:24px; }
+        .avg-num { font-size:48px; font-weight:700; color:#e23744; line-height:1; }
+        .avg-sub { color:#888; font-size:13px; }
+        .card { background:#fff; border-radius:8px; padding:14px 18px;
+                margin-bottom:10px; box-shadow:0 1px 6px rgba(0,0,0,.05); }
+        .card-top { display:flex; justify-content:space-between; align-items:center; }
+        .customer { font-weight:600; }
+        .star-val { color:#f39c12; font-size:16px; }
+        .comment { color:#555; font-size:14px; margin-top:6px; }
+        .date { color:#aaa; font-size:12px; margin-top:4px; }
+        .new-label { color:#b07d00; font-weight:600; font-size:18px; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <a th:href="@{/manager/home}">&larr; My Restaurants</a>
+        <strong th:text="${restaurant.restaurantName} + ' Ratings'">Ratings</strong>
+        <span th:text="${user.username}" style="font-size:13px;opacity:.7;"></span>
+    </div>
+
+    <div class="wrap">
+        <div class="summary">
+            <div th:if="${restaurant.ratingCount >= 10}">
+                <div class="avg-num"
+                     th:text="${#numbers.formatDecimal(restaurant.avgRating,1,1)}">0.0</div>
+                <div style="color:#f39c12;font-size:24px;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <div class="avg-sub" th:text="${restaurant.ratingCount} + ' ratings total'">
+                    0 ratings</div>
+            </div>
+            <div th:if="${restaurant.ratingCount < 10}">
+                <div class="new-label">New Restaurant</div>
+                <div class="avg-sub">
+                    <span th:text="${restaurant.ratingCount}">0</span> rating(s) received.
+                    Average is shown after 10 ratings.
+                </div>
+            </div>
+        </div>
+
+        <p th:if="${ratings.isEmpty()}" style="color:#888;">No ratings yet.</p>
+
+        <div class="card" th:each="r : ${ratings}">
+            <div class="card-top">
+                <span class="customer" th:text="${r.CustomerUsername}">User</span>
+                <span class="star-val">
+                    <span th:each="i : ${#numbers.sequence(1, r.RatingValue)}">&#9733;</span>
+                    <span th:text="${r.RatingValue} + ' / 5'"></span>
+                </span>
+            </div>
+            <div class="comment"
+                 th:if="${r.Comment != null and !r.Comment.isEmpty()}"
+                 th:text="${r.Comment}">Comment</div>
+            <div class="date"
+                 th:text="${#temporals.format(r.RatingDate,'dd.MM.yyyy HH:mm')}">Date</div>
+        </div>
+    </div>
+</body>
+</html>
